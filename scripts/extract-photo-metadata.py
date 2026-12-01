@@ -1,5 +1,6 @@
-"""Extract available exposure settings from originals. Requires Pillow."""
+"""Extract exposure settings and capture dates from originals. Requires Pillow."""
 import json
+from datetime import datetime
 from pathlib import Path
 from PIL import Image
 
@@ -30,7 +31,16 @@ for path in sorted(root.rglob('*')):
             parts.append(f'ƒ{float(aperture):g}')
         if focal:
             parts.append(f'{float(focal):g}mm')
+        entry = {}
         if parts:
-            metadata[path.relative_to(root).as_posix()] = ' | '.join(parts)
+            entry['camera'] = ' | '.join(parts)
+        captured = values.get(36867)  # DateTimeOriginal
+        if isinstance(captured, str):
+            try:
+                entry['captureDate'] = datetime.strptime(captured, '%Y:%m:%d %H:%M:%S').date().isoformat()
+            except ValueError:
+                pass
+        if entry:
+            metadata[path.relative_to(root).as_posix()] = entry
 (root / 'camera-metadata.json').write_text(json.dumps(metadata, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
-print(f'Exposure metadata found for {len(metadata)} photos.')
+print(f'Camera metadata found for {len(metadata)} photos.')

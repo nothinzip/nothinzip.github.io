@@ -1,4 +1,4 @@
-/* One small, shared glass lens per footer group; frames stop when it settles. */
+/* One glass lens per control group; frames stop when it settles. */
 (() => {
   'use strict';
   const TRACKING = .1;
@@ -9,10 +9,11 @@
   const KEYS = ['x', 'y', 'width', 'height', 'opacity'];
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
   let cursorOwner = null;
-  const groups = [...document.querySelectorAll('.footer-actions,.footer-start,.footer-controls,.photo-playback')];
+  const circles = '.photo-playback,.lightbox-close';
+  const groups = [...document.querySelectorAll(`.footer-actions,.footer-start,.footer-controls,${circles}`)];
   const controllers = groups.map(group => {
     const pill = group.matches('.footer-actions');
-    const circle = group.matches('.photo-playback');
+    const circle = group.matches(circles);
     const lens = document.createElement('div');
     lens.className = 'footer-glass';
     lens.setAttribute('aria-hidden', 'true');

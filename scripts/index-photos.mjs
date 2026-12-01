@@ -85,7 +85,10 @@ export async function buildPhotoIndex(root = defaultRoot) {
         caption,
         alt: captions[filename]?.alt || (caption ? `${caption} — ${cityName}` : `${cityName} photograph`)
       };
-      if (cameraMetadata[`${city}/${filename}`]) photo.camera = cameraMetadata[`${city}/${filename}`];
+      const metadata = cameraMetadata[photo.id];
+      const camera = typeof metadata === 'string' ? metadata : metadata?.camera;
+      if (camera) photo.camera = camera;
+      if (metadata?.captureDate) photo.captureDate = metadata.captureDate;
       if (captions[filename]?.note) photo.note = captions[filename].note;
       if (captions[filename]?.tags?.length) photo.tags = captions[filename].tags;
       const previewPath = join(root, 'assets', 'photography-previews', city, `${filename}.webp`);

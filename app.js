@@ -770,6 +770,9 @@
       preview.alt = button.dataset.imageAlt || '';
     }
     $('#lightbox-caption').textContent = button.dataset.imageCaption || '';
+    const date = $('#lightbox-date');
+    date.textContent = button.dataset.imageDate || '';
+    date.hidden = !date.textContent;
     const note = $('#lightbox-note');
     note.textContent = button.dataset.imageNote || '';
     note.hidden = !note.textContent;

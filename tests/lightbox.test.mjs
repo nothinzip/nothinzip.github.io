@@ -30,7 +30,7 @@ function fixture({ motion = true, fine = true, deferred = false } = {}) {
     toggle(name, active) { if (active) classes.add(name); else classes.delete(name); },
     add(name) { classes.add(name); }, remove(name) { classes.delete(name); }, contains: name => classes.has(name)
   }, showModal() { this.open = true; } };
-  for (const id of ['lightbox-caption', 'lightbox-note', 'lightbox-tags', 'lightbox-previous', 'lightbox-next']) elements.set(`#${id}`, new Element());
+  for (const id of ['lightbox-caption', 'lightbox-date', 'lightbox-note', 'lightbox-tags', 'lightbox-previous', 'lightbox-next']) elements.set(`#${id}`, new Element());
   const original = new Element(); original.id = 'lightbox-image'; stage.push(original);
   elements.set('#lightbox', dialog);
   const items = ['a', 'b', 'c', 'd', 'e'].map(src => ({
@@ -68,12 +68,17 @@ function fixture({ motion = true, fine = true, deferred = false } = {}) {
 
 test('Photo navigation slides both images with ease-in-out and reuses decoded neighbors', async () => {
   const view = fixture();
+  view.items[0].dataset.imageDate = '7/4/26';
+  const date = view.elements.get('#lightbox-date');
   await view.viewer.openImage(view.items[0]);
+  assert.equal(date.textContent, '7/4/26');
+  assert.equal(date.hidden, false);
   await view.flush();
   assert.equal(view.images.length, 3, 'only current and two neighbors load initially');
   const neighbor = view.images.find(image => image.src === 'b');
   view.viewer.stepImage(1);
   await view.flush();
+  assert.equal(date.hidden, true);
   assert.equal(view.elements.get('#lightbox-image'), neighbor);
   assert.equal(neighbor.decodes, 1, 'navigation reuses the decoded image');
   assert.equal(view.stage.length, 2, 'outgoing image remains during the slide');

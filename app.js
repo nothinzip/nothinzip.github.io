@@ -400,6 +400,7 @@
       $('#project-preview').removeAttribute('aria-busy');
       $('#project-preview').inert = false;
     }
+    credits.classList.toggle('entering', screen === 'about');
     document.body.dataset.screen = screen;
     window.HomeSpectrum?.setActive(screen === 'home');
     $('#profile-dropdown').hidden = screen !== 'about';
@@ -463,7 +464,7 @@
     footerEntryAnimations = [];
     screenExitAnimations.forEach(animation => animation.cancel());
     screenExitAnimations = [];
-    $$('.screen,[data-footer-animate],#profile-dropdown').forEach(element => { element.inert = false; });
+    $$('.screen,[data-footer-animate],#profile-dropdown,#acknowledgements').forEach(element => { element.inert = false; });
   }
 
   function navigate(screen, { push = true } = {}) {
@@ -499,7 +500,10 @@
       outgoing.classList.remove('entering');
       const elements = [outgoing];
       const dropdown = $('#profile-dropdown');
-      if (state.screen === 'about') elements.push(dropdown);
+      if (state.screen === 'about') {
+        credits.classList.remove('entering');
+        elements.push(dropdown, credits);
+      }
       if (elements.some(element => element.contains(document.activeElement))) $('.profile').focus({ preventScroll: true });
       // Fade the menu into the air with a short lift, keeping the player panel in place.
       screenExitAnimations.push(...elements.map(element => {

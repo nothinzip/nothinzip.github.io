@@ -10,7 +10,7 @@
     cursor: none !important;
   }
 
-  html.whitecat-cursor :is(input:not([type='button']):not([type='submit']), textarea, [contenteditable='true'], [contenteditable='true'] *) {
+  html.whitecat-cursor :is(input:not([type='button'], [type='submit'], #project-search), textarea, [contenteditable='true'], [contenteditable='true'] *) {
     cursor: text !important;
   }
 }

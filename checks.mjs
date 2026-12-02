@@ -106,8 +106,10 @@ check('The menu pulse uses the one-second bouncy cycle', () => {
 check('Reduced-motion handling and preference control are present', () => { assert.match(css, /prefers-reduced-motion/); assert.match(app, /nathan-motion/); assert.match(html, /id="motion-toggle"/); });
 check('Case study and image viewer are real labelled dialogs', () => { assert.match(html, /<dialog[^>]+id="case-study-dialog"[^>]+aria-labelledby=/); assert.match(html, /<dialog[^>]+id="lightbox"[^>]+aria-label=/); });
 check('No external dependencies or analytics are loaded', () => { assert.doesNotMatch(html, /<(?:script|link)[^>]+(?:src|href)="https?:/); assert.doesNotMatch(app, /\bfetch\s*\(|XMLHttpRequest|sendBeacon/); });
-check('Search, filter, random selection and history controls are connected', () => {
-  for (const id of ['project-search', 'project-sort', 'random-project', 'back-button', 'main-cookie']) assert.ok(app.includes(`$('#${id}').addEventListener`), id);
+check('Search, sort, filter, random selection and history controls are connected', () => {
+  for (const id of ['project-search', 'random-project', 'back-button', 'main-cookie']) assert.ok(app.includes(`$('#${id}').addEventListener`), id);
+  assert.match(html, /<details id="project-sort"[\s\S]*?<button[^>]+data-sort="featured"[\s\S]*?<button[^>]+data-sort="title"/);
+  assert.match(app, /projectSort\.addEventListener\('click'/);
   assert.match(app, /window\.addEventListener\('popstate'/);
   assert.match(app, /event\.key === 'ArrowDown'/);
 });

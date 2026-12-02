@@ -268,7 +268,7 @@
     // Also recover if Mouse1 was released outside the window.
     if (typeof event.buttons === 'number' && imagesReady && finePointer.matches) setPressed(Boolean(event.buttons & 1));
     if (document.hidden || !imagesReady || !finePointer.matches) return;
-    if (event.target.closest?.('input:not([type="button"]):not([type="submit"]), textarea, [contenteditable="true"]')) {
+    if (event.target.closest?.('input:not([type="button"], [type="submit"], #project-search), textarea, [contenteditable="true"]')) {
       resetPointer();
       return;
     }

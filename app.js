@@ -72,6 +72,27 @@
     if (!credits.contains(event.relatedTarget)) setCreditsOpen(false);
   });
 
+  const projectSort = $('#project-sort');
+  const sortSummary = projectSort.querySelector('summary');
+  const sortOptions = [...projectSort.querySelectorAll('[data-sort]')];
+
+  projectSort.addEventListener('click', event => {
+    const option = event.target.closest('[data-sort]');
+    if (!option) return;
+    state.sort = option.dataset.sort;
+    $('#project-sort-value').textContent = option.textContent;
+    sortOptions.forEach(button => button.setAttribute('aria-pressed', String(button === option)));
+    projectSort.open = false;
+    sortSummary.focus({ preventScroll: true });
+    renderProjects();
+  });
+  projectSort.addEventListener('focusout', event => {
+    if (event.relatedTarget && !projectSort.contains(event.relatedTarget)) projectSort.open = false;
+  });
+  document.addEventListener('pointerdown', event => {
+    if (projectSort.open && !projectSort.contains(event.target)) projectSort.open = false;
+  });
+
   $('#restart-intro').addEventListener('click', () => {
     try { sessionStorage.removeItem('nathan-intro-seen'); } catch { /* Playback also works without storage. */ }
     const url = new URL(location.href);
@@ -366,6 +387,7 @@
   function applyScreen(screen, focus = true, animateFooter = false) {
     const previousActionsWidth = $('#footer-actions').getBoundingClientRect().width;
     setCreditsOpen(false);
+    projectSort.open = false;
     clearScreenExit();
     resetProjectScroll();
     state.screen = screen;
@@ -911,7 +933,6 @@
   $('#random-project').addEventListener('click', randomProject);
   $('#show-case-study').addEventListener('click', () => openCaseStudy());
   $('#project-search').addEventListener('input', event => { state.query = event.target.value; renderProjects(); });
-  $('#project-sort').addEventListener('change', event => { state.sort = event.target.value; renderProjects(); });
   document.addEventListener('wheel', event => {
     if (!event.target.closest('#song-list') || state.screen !== 'projects' || event.ctrlKey || event.defaultPrevented || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1;
@@ -1006,6 +1027,24 @@
       return;
     }
     if (event.ctrlKey || event.metaKey || event.altKey || $$('dialog[open]').length) return;
+    if (projectSort.contains(event.target)) {
+      if (event.key === 'Escape' && projectSort.open) {
+        event.preventDefault();
+        projectSort.open = false;
+        sortSummary.focus({ preventScroll: true });
+        return;
+      }
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        projectSort.open = true;
+        const current = sortOptions.indexOf(event.target);
+        const direction = event.key === 'ArrowDown' ? 1 : -1;
+        const next = current < 0 ? sortOptions.findIndex(option => option.dataset.sort === state.sort) : current + direction;
+        sortOptions[(next + sortOptions.length) % sortOptions.length].focus({ preventScroll: true });
+        return;
+      }
+      if (event.key !== 'Escape') return;
+    }
     const typing = event.target.closest('input,textarea,select,[contenteditable="true"]');
     if (event.key === 'Escape') {
       if (creditsToggle.getAttribute('aria-expanded') === 'true') {
